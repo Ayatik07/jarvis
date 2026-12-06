@@ -31,9 +31,11 @@ export async function matchLocalCommand(raw: string): Promise<AssistantResponse 
 
   // Просто «Джарвис?» или «JARVIS» без вопроса — считаем приветствием
   const intent =
-    text === '' ? INTENTS.find((i) => i.id === 'greeting') : INTENTS.find((i) => i.patterns.some((p) => p.test(text)));
+    text === ''
+      ? INTENTS.find((i) => i.id === 'greeting')
+      : INTENTS.find((i) => i.patterns.some((p) => p.test(text)) || i.match?.(text));
 
   if (!intent) return null;
-  const response = await intent.handle(lang);
+  const response = await intent.handle(lang, text);
   return { ...response, lang, source: 'local' };
 }

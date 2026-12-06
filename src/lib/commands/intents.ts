@@ -1,4 +1,5 @@
 import type { AssistantResponse } from '@/types/assistant';
+import type { ModuleId } from '@/types/modules';
 import { readBrowserSnapshot } from '@/lib/system/browserInfo';
 
 // ─────────────────────────────────────────────────────────────
@@ -16,9 +17,11 @@ export type ReplyLang = 'en' | 'ru';
 
 interface Intent {
   id: string;
-  /** Срабатывает, если ЛЮБОЙ из шаблонов совпал с нормализованным текстом. */
+  /** Срабатывает, если ЛЮБОЙ из шаблонов совпал с нормализованным текстом... */
   patterns: RegExp[];
-  handle: (lang: ReplyLang) => AssistantResponse | Promise<AssistantResponse>;
+  /** ...или если эта функция вернула true (для более сложных условий). */
+  match?: (text: string) => boolean;
+  handle: (lang: ReplyLang, text: string) => AssistantResponse | Promise<AssistantResponse>;
 }
 
 /** Небольшой помощник: выбрать фразу по языку. */
@@ -33,6 +36,34 @@ function timeOfDay(lang: ReplyLang): string {
   if (h < 12) return t(lang, 'Good morning', 'Доброе утро');
   if (h < 18) return t(lang, 'Good afternoon', 'Добрый день');
   return t(lang, 'Good evening', 'Добрый вечер');
+}
+
+/** Приветствие после загрузки системы. */
+export function welcomeLine(lang: ReplyLang): string {
+  return t(
+    lang,
+    `${timeOfDay(lang)}. All systems are online. How can I help?`,
+    `${timeOfDay(lang)}. Все системы в сети. Чем могу помочь?`,
+  );
+}
+
+// Ключевые слова модулей (англ. + рус.) и как их назвать в ответе
+const MODULE_WORDS: Record<ModuleId, { re: RegExp; en: string; ru: string }> = {
+  status: { re: /dashboard|diagnostics|status|дашборд|панель|диагностик|статус/, en: 'the system dashboard', ru: 'системную панель' },
+  knowledge: { re: /knowledge|знани/, en: 'the knowledge center', ru: 'центр знаний' },
+  tasks: { re: /tasks?|to ?do|задач/, en: 'the task manager', ru: 'менеджер задач' },
+  environment: { re: /environment|weather|погод|окружени/, en: 'environment monitoring', ru: 'модуль окружения' },
+  analysis: { re: /analysis|analytics|data|анализ|данн/, en: 'data analysis', ru: 'анализ данных' },
+  conversation: { re: /conversation|chat|диалог|чат|разговор/, en: 'the conversation module', ru: 'модуль диалога' },
+};
+
+const OPEN_VERB = /^(open|show|launch|display|bring up)( me)? |^(открой|покажи|запусти|выведи|включи) /;
+
+function findModule(text: string): ModuleId | null {
+  if (!OPEN_VERB.test(text)) return null;
+  const rest = text.replace(OPEN_VERB, '');
+  const entry = (Object.keys(MODULE_WORDS) as ModuleId[]).find((id) => MODULE_WORDS[id].re.test(rest));
+  return entry ?? null;
 }
 
 export const INTENTS: Intent[] = [
@@ -78,14 +109,6 @@ export const INTENTS: Intent[] = [
     },
   },
   {
-    id: 'open-dashboard',
-    patterns: [/\bopen (the )?(system )?dashboard\b/, /(открой|покажи|запусти) (системн[а-я]* )?(дашборд|панель)/],
-    handle: (lang) => ({
-      text: t(lang, 'Opening the system dashboard.', 'Открываю системную панель.'),
-      actions: [{ type: 'open-module', module: 'status' }],
-    }),
-  },
-  {
     id: 'system-status',
     patterns: [/\b(show )?(the )?system status\b/, /\bstatus report\b/, /(статус|состояние) систем/],
     handle: async (lang) => {
@@ -105,6 +128,20 @@ export const INTENTS: Intent[] = [
       return {
         text: t(lang, `All systems nominal: ${parts.join(', ')}.`, `Все системы в норме: ${parts.join(', ')}.`),
         actions: [{ type: 'open-module', module: 'status' }],
+      };
+    },
+  },
+  {
+    // «открой задачи», «open the weather», «покажи анализ данных»...
+    // Стоит ПОСЛЕ system-status, чтобы «show system status» давал голосовой отчёт.
+    id: 'open-module',
+    patterns: [],
+    match: (text) => findModule(text) !== null,
+    handle: (lang, text) => {
+      const id = findModule(text) as ModuleId;
+      return {
+        text: t(lang, `Opening ${MODULE_WORDS[id].en}.`, `Открываю ${MODULE_WORDS[id].ru}.`),
+        actions: [{ type: 'open-module', module: id }],
       };
     },
   },

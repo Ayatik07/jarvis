@@ -161,9 +161,16 @@ export function useJarvis() {
     else startListening();
   }, [startListening, stopListening]);
 
+  /** JARVIS говорит сам, без вопроса пользователя (например, приветствие после загрузки). */
+  const announce = useCallback(
+    (text: string, replyLang: 'en' | 'ru') => respond({ text, lang: replyLang, source: 'local' }),
+    [respond],
+  );
+
   return {
     state,
     lang,
+    announce,
     voiceInput: recognition.supported,
     voiceOutput: tts.supported,
     submit,

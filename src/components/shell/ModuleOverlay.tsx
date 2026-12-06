@@ -54,14 +54,29 @@ function StatusModuleBody() {
   );
 }
 
-/** Панель модуля, «материализующаяся» поверх ядра. */
+/** Когда появится каждый модуль (для заглушек). */
+const COMING_IN: Record<string, string> = {
+  knowledge: 'Phase 7',
+  tasks: 'Phase 7',
+  environment: 'Phase 7',
+  analysis: 'Phase 6–7',
+  conversation: 'Phase 7',
+};
+
+/**
+ * Панель модуля, «материализующаяся» поверх ядра.
+ *
+ * AnimatePresence mode="wait": при переключении модулей старая панель
+ * сначала полностью уходит, и только потом появляется новая. Без "wait"
+ * они бы наложились друг на друга.
+ */
 export function ModuleOverlay() {
   const active = useAssistantStore((s) => s.activeModule);
   const close = useAssistantStore((s) => s.closeModule);
   const meta = MODULES.find((m) => m.id === active);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {meta && (
         <motion.div
           key={meta.id}
@@ -71,6 +86,14 @@ export function ModuleOverlay() {
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="absolute top-1/2 left-1/2 z-20 w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2"
         >
+          {/* Линия сканера пробегает сверху вниз при появлении панели */}
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 z-10 h-px bg-cyan shadow-[0_0_12px_2px_rgb(34_228_240/0.7)]"
+            initial={{ top: '0%', opacity: 1 }}
+            animate={{ top: '100%', opacity: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          />
           <HudPanel
             title={meta.label}
             code={meta.code}
@@ -83,7 +106,12 @@ export function ModuleOverlay() {
             {meta.id === 'status' ? (
               <StatusModuleBody />
             ) : (
-              <p className="font-mono text-xs text-holo-400/70">Module coming online in a later phase.</p>
+              <div className="py-4 text-center">
+                <p className="font-ui text-sm font-semibold tracking-[0.4em] text-amber">MODULE OFFLINE</p>
+                <p className="mt-2 font-mono text-xs text-holo-400/70">
+                  Scheduled to come online in {COMING_IN[meta.id] ?? 'a later phase'}.
+                </p>
+              </div>
             )}
           </HudPanel>
         </motion.div>
