@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/*
+  Tailwind v4: настройки темы пишутся прямо в CSS через @theme.
+  Каждая переменная автоматически превращается в классы:
+    --color-holo-400  →  text-holo-400, bg-holo-400, border-holo-400 ...
+    --font-display    →  font-display
+  Это базовая палитра Phase 0; в Phase 1 расширим её (свечения, анимации, сетка).
+*/
+@theme {
+  /* Фоны */
+  --color-void: #02040a;
+  --color-deep: #06101f;
+  --color-navy: #0b1a33;
+
+  /* Голограмма */
+  --color-holo-300: #7dd3fc;
+  --color-holo-400: #38bdf8;
+  --color-cyan: #22e4f0;
+  --color-ice: #e6faff;
+
+  /* Состояния */
+  --color-amber: #ffb547;
+  --color-alert: #ff3b4e;
+
+  /* Шрифты (переменные приходят из layout.tsx) */
+  --font-display: var(--font-oxanium), ui-sans-serif, sans-serif;
+  --font-ui: var(--font-rajdhani), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-exo2), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Фирменная кривая анимации: быстрый старт, мягкая остановка */
+  --ease-hud: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-void font-sans text-ice antialiased;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-cyan) 35%, transparent);
+  }
+}
