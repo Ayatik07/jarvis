@@ -116,7 +116,7 @@ src/
 - [x] Phase 3: assistant brain (state machine, commands, AI)
 - [x] Phase 4: voice chat
 - [x] Phase 5: boot sequence and module navigation
-- [ ] Phase 6: full system dashboard with live graphs
+- [x] Phase 6: full system dashboard with live graphs
 - [ ] Phase 7: modules (tasks, weather, data analysis, knowledge center)
 - [ ] Phase 8: polish, mobile layout, deployment
 

@@ -16,7 +16,8 @@ export type AssistantState = 'idle' | 'listening' | 'processing' | 'speaking' | 
  * Именно это защищает от бага, когда микрофон слышит голос самого JARVIS.
  */
 export const ASSISTANT_TRANSITIONS: Record<AssistantState, readonly AssistantState[]> = {
-  idle: ['listening', 'processing', 'error'],
+  // idle → speaking: JARVIS может заговорить сам (приветствие после загрузки)
+  idle: ['listening', 'processing', 'speaking', 'error'],
   listening: ['processing', 'idle', 'error'],
   processing: ['speaking', 'idle', 'error'],
   speaking: ['idle', 'listening', 'error'],
