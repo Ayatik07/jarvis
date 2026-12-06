@@ -2,6 +2,9 @@ import type { AssistantResponse } from '@/types/assistant';
 import type { ModuleId } from '@/types/modules';
 import { readBrowserSnapshot } from '@/lib/system/browserInfo';
 import { useTasksStore } from '@/store/tasksStore';
+import { getWeather } from '@/lib/api/weather';
+import { describeWeather } from '@/lib/weather/codes';
+import { getSavedCity, saveCity } from '@/lib/weather/savedPlace';
 
 // ─────────────────────────────────────────────────────────────
 // Локальные команды (intents). Они срабатывают мгновенно и без интернета.
@@ -64,6 +67,16 @@ const MODULE_WORDS: Record<ModuleId, { re: RegExp; en: string; ru: string }> = {
 const ADD_TASK_EN = /^(?:add|create|new)(?: a)?(?: new)? (?:task|to ?do)(?: to my list)?:? (.+)$/;
 const REMIND_EN = /^remind me to (.+)$/;
 const ADD_TASK_RU = /^(?:добавь|создай|запиши)(?: новую)? задачу:? (.+)$/;
+
+// «weather in London», «погода в Астане» — город в конце фразы
+const WEATHER_CITY_EN = /weather (?:in|for|at) ([a-z .'-]+)$/;
+const WEATHER_CITY_RU = /погод[а-я]* (?:в|во) ([а-я -]+)$/;
+
+/** Температура словами — синтезатор речи читает «−12°» по-разному, а «minus 12 degrees» одинаково. */
+function sayTemp(v: number, lang: ReplyLang): string {
+  const n = Math.round(v);
+  return lang === 'ru' ? `${n < 0 ? 'минус ' : ''}${Math.abs(n)} градусов` : `${n < 0 ? 'minus ' : ''}${Math.abs(n)} degrees`;
+}
 
 const OPEN_VERB = /^(open|show|launch|display|bring up)( me)? |^(открой|покажи|запусти|выведи|включи) /;
 
@@ -168,6 +181,41 @@ export const INTENTS: Intent[] = [
         text: t(lang, `You have ${open.length} open: ${first}${more}.`, `Открытых задач: ${open.length}. ${first}${more}.`),
         actions: [action],
       };
+    },
+  },
+  {
+    // «what's the weather», «weather in London», «какая погода», «погода в Астане»
+    id: 'weather',
+    patterns: [/\b(weather|how (cold|hot|warm) is it( outside)?)\b/, /(погод|холодно ли|жарко ли)/],
+    handle: async (lang, text) => {
+      const action = { type: 'open-module' as const, module: 'environment' as const };
+      const city = text.match(WEATHER_CITY_EN)?.[1] ?? text.match(WEATHER_CITY_RU)?.[1] ?? getSavedCity();
+      if (!city) {
+        return {
+          text: t(lang, 'Which city? Type it in the environment panel.', 'Какой город? Введите его в панели окружения.'),
+          actions: [action],
+        };
+      }
+      try {
+        const w = await getWeather({ city, lang });
+        saveCity(w.place.name); // модуль Environment откроется сразу с этим городом
+        const info = describeWeather(w.current.code);
+        const today = w.daily[0];
+        return {
+          text: t(
+            lang,
+            `In ${w.place.name} it's ${sayTemp(w.current.temp, 'en')}, ${info.en}. Today's high is ${sayTemp(today.max, 'en')}.`,
+            `${w.place.name}: сейчас ${sayTemp(w.current.temp, 'ru')}, ${info.ru}. Днём до ${sayTemp(today.max, 'ru')}.`,
+          ),
+          actions: [action],
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        return {
+          text: t(lang, `I couldn't get the weather. ${msg}`, `Не удалось получить погоду. ${msg}`),
+          actions: [action],
+        };
+      }
     },
   },
   {

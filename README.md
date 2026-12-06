@@ -16,6 +16,8 @@ You talk to it, the animated core reacts, and it answers out loud.
 - **Instant local commands.** Time, date, system status, dashboard and more are handled without the network.
 - **AI answers.** Any other question goes to Google Gemini through a server-side API route. The API key never reaches the browser.
 - **Honest telemetry.** Every metric is tagged **LIVE**, **EST** or **SIM**, so real browser data is never confused with simulated data.
+- **Weather.** Current conditions and a 5-day forecast from [Open-Meteo](https://open-meteo.com/) (free, no API key).
+- **Tasks.** A persistent task list you can manage by voice.
 - **Text fallback.** It still works in browsers that don't support speech recognition.
 - **Accessibility.** Animations respect the system's `prefers-reduced-motion` setting.
 
@@ -75,6 +77,7 @@ Open **http://localhost:3000** in **Chrome or Edge**. Voice recognition is not a
 | What can you do? | Что ты умеешь? |
 | Add task buy milk | Добавь задачу купить молоко |
 | What are my tasks? | Какие у меня задачи? |
+| What's the weather in Astana? | Какая погода в Астане? |
 
 Anything else is sent to Gemini. Press **Ctrl + Space** or click the mic button to talk, and switch the voice language with **EN / RU** in the top bar.
 
@@ -119,7 +122,7 @@ src/
 - [x] Phase 4: voice chat
 - [x] Phase 5: boot sequence and module navigation
 - [x] Phase 6: full system dashboard with live graphs
-- [ ] Phase 7: modules — [x] tasks · [ ] weather · [ ] knowledge center · [ ] data analysis
+- [ ] Phase 7: modules — [x] tasks · [x] weather · [ ] knowledge center · [ ] data analysis
 - [ ] Phase 8: polish, mobile layout, deployment
 
 Each phase is a separate commit, so you can browse the history to see the project grow.
