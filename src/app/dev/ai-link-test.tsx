@@ -1,8 +1,10 @@
 'use client';
 // 'use client' — этот компонент работает в браузере: у него есть состояние
-// и обработчики кликов. Серверные компоненты так не умеют.
+// и обработчики событий. Серверные компоненты так не умеют.
 
 import { useState } from 'react';
+import { Send } from 'lucide-react';
+import { HudButton, HudPanel } from '@/components/hud';
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
 
@@ -12,10 +14,11 @@ export function AiLinkTest() {
   const [reply, setReply] = useState('');
 
   async function send() {
+    if (status === 'loading' || !input.trim()) return;
     setStatus('loading');
     setReply('');
     try {
-      // Браузер стучится в НАШ сервер (/api/chat), а не в Google напрямую —
+      // Браузер стучится в НАШ сервер (/api/chat), а не в Google напрямую,
       // поэтому ключ никогда не попадает в браузер.
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -33,23 +36,22 @@ export function AiLinkTest() {
   }
 
   return (
-    <section className="mt-10 border border-holo-400/30 bg-deep/60 p-6">
-      <h2 className="font-ui text-sm tracking-[0.3em] text-holo-300">AI LINK TEST · /api/chat</h2>
-
-      <div className="mt-4 flex gap-3">
+    <HudPanel
+      title="AI link test"
+      code="/api/chat"
+      tone={status === 'error' ? 'alert' : status === 'loading' ? 'amber' : 'holo'}
+    >
+      <div className="flex gap-3">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && status !== 'loading' && send()}
-          className="flex-1 border border-holo-400/30 bg-void px-3 py-2 font-mono text-sm outline-none focus:border-cyan"
+          onKeyDown={(e) => e.key === 'Enter' && send()}
+          aria-label="Message to JARVIS"
+          className="min-w-0 flex-1 border border-holo-400/30 bg-void/80 px-3 py-2 font-mono text-sm outline-none transition-colors focus:border-cyan"
         />
-        <button
-          onClick={send}
-          disabled={status === 'loading' || !input.trim()}
-          className="border border-cyan/60 px-4 font-ui text-sm tracking-[0.25em] text-cyan transition-opacity disabled:opacity-40"
-        >
-          {status === 'loading' ? 'LINKING…' : 'SEND'}
-        </button>
+        <HudButton variant="primary" icon={Send} onClick={send} disabled={status === 'loading' || !input.trim()}>
+          {status === 'loading' ? 'Linking…' : 'Send'}
+        </HudButton>
       </div>
 
       {reply && (
@@ -61,6 +63,6 @@ export function AiLinkTest() {
           {reply}
         </p>
       )}
-    </section>
+    </HudPanel>
   );
 }

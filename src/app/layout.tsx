@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Exo_2, JetBrains_Mono, Oxanium, Rajdhani } from 'next/font/google';
+import { GridBackground } from '@/components/hud';
 import './globals.css';
 
 // next/font скачивает шрифты во время сборки и раздаёт их с твоего же сервера:
@@ -37,7 +38,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang="en"
       className={`${display.variable} ${ui.variable} ${body.variable} ${mono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {/* Фон один на всё приложение: он не перерисовывается при переходах между страницами */}
+        <GridBackground />
+        {children}
+      </body>
     </html>
   );
 }
