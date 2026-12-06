@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { HudPanel } from '@/components/hud';
 import { SystemDashboard } from '@/components/modules/SystemDashboard';
+import { TaskManager } from '@/components/modules/TaskManager';
 import { cn } from '@/lib/utils/cn';
 import { useAssistantStore } from '@/store/assistantStore';
 import { MODULES } from '@/types/modules';
@@ -11,7 +12,6 @@ import { MODULES } from '@/types/modules';
 /** Когда появится каждый модуль (для заглушек). */
 const COMING_IN: Record<string, string> = {
   knowledge: 'Phase 7',
-  tasks: 'Phase 7',
   environment: 'Phase 7',
   analysis: 'Phase 7',
   conversation: 'Phase 7',
@@ -63,6 +63,8 @@ export function ModuleOverlay() {
           >
             {meta.id === 'status' ? (
               <SystemDashboard />
+            ) : meta.id === 'tasks' ? (
+              <TaskManager />
             ) : (
               <div className="py-4 text-center">
                 <p className="font-ui text-sm font-semibold tracking-[0.4em] text-amber">MODULE OFFLINE</p>

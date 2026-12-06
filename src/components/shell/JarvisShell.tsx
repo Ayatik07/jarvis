@@ -10,6 +10,7 @@ import { Transcript } from '@/components/voice/Transcript';
 import { useJarvis } from '@/hooks/useJarvis';
 import { welcomeLine } from '@/lib/commands/intents';
 import { useAssistantStore } from '@/store/assistantStore';
+import { useTasksStore } from '@/store/tasksStore';
 import { ModuleOverlay } from './ModuleOverlay';
 import { ModuleRail } from './ModuleRail';
 import { StateLabel } from './StateLabel';
@@ -33,9 +34,10 @@ export function JarvisShell() {
   const [fastBoot, setFastBoot] = useState(false);
   const ready = phase === 'ready';
 
-  // Восстанавливаем сохранённый язык из localStorage уже после загрузки (см. skipHydration в store)
+  // Восстанавливаем сохранённые язык и задачи из localStorage уже после загрузки (см. skipHydration в store)
   useEffect(() => {
     void useAssistantStore.persist.rehydrate();
+    void useTasksStore.persist.rehydrate();
   }, []);
 
   const initiate = () => {

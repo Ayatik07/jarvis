@@ -73,6 +73,8 @@ Open **http://localhost:3000** in **Chrome or Edge**. Voice recognition is not a
 | Open system dashboard | Открой системную панель |
 | Tell me about yourself | Расскажи о себе |
 | What can you do? | Что ты умеешь? |
+| Add task buy milk | Добавь задачу купить молоко |
+| What are my tasks? | Какие у меня задачи? |
 
 Anything else is sent to Gemini. Press **Ctrl + Space** or click the mic button to talk, and switch the voice language with **EN / RU** in the top bar.
 
@@ -117,7 +119,7 @@ src/
 - [x] Phase 4: voice chat
 - [x] Phase 5: boot sequence and module navigation
 - [x] Phase 6: full system dashboard with live graphs
-- [ ] Phase 7: modules (tasks, weather, data analysis, knowledge center)
+- [ ] Phase 7: modules — [x] tasks · [ ] weather · [ ] knowledge center · [ ] data analysis
 - [ ] Phase 8: polish, mobile layout, deployment
 
 Each phase is a separate commit, so you can browse the history to see the project grow.

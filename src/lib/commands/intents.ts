@@ -1,6 +1,7 @@
 import type { AssistantResponse } from '@/types/assistant';
 import type { ModuleId } from '@/types/modules';
 import { readBrowserSnapshot } from '@/lib/system/browserInfo';
+import { useTasksStore } from '@/store/tasksStore';
 
 // ─────────────────────────────────────────────────────────────
 // Локальные команды (intents). Они срабатывают мгновенно и без интернета.
@@ -56,6 +57,13 @@ const MODULE_WORDS: Record<ModuleId, { re: RegExp; en: string; ru: string }> = {
   analysis: { re: /analysis|analytics|data|анализ|данн/, en: 'data analysis', ru: 'анализ данных' },
   conversation: { re: /conversation|chat|диалог|чат|разговор/, en: 'the conversation module', ru: 'модуль диалога' },
 };
+
+// (?:...) — группа БЕЗ захвата: нужна для «или», но в результат не попадает.
+// Единственная захватывающая группа (.+) — это текст задачи, он будет в m[1].
+// (Именованные группы ?<name> красивее, но требуют ES2018, а проект собирается под ES2017.)
+const ADD_TASK_EN = /^(?:add|create|new)(?: a)?(?: new)? (?:task|to ?do)(?: to my list)?:? (.+)$/;
+const REMIND_EN = /^remind me to (.+)$/;
+const ADD_TASK_RU = /^(?:добавь|создай|запиши)(?: новую)? задачу:? (.+)$/;
 
 const OPEN_VERB = /^(open|show|launch|display|bring up)( me)? |^(открой|покажи|запусти|выведи|включи) /;
 
@@ -128,6 +136,37 @@ export const INTENTS: Intent[] = [
       return {
         text: t(lang, `All systems nominal: ${parts.join(', ')}.`, `Все системы в норме: ${parts.join(', ')}.`),
         actions: [{ type: 'open-module', module: 'status' }],
+      };
+    },
+  },
+  {
+    // «add task buy milk», «remind me to call mom», «добавь задачу купить молоко»
+    id: 'add-task',
+    patterns: [ADD_TASK_EN, REMIND_EN, ADD_TASK_RU],
+    handle: (lang, text) => {
+      const m = text.match(ADD_TASK_EN) ?? text.match(REMIND_EN) ?? text.match(ADD_TASK_RU);
+      const body = (m?.[1] ?? '').trim();
+      // Zustand-store можно вызвать и вне React-компонента — через getState()
+      const task = useTasksStore.getState().add(body.charAt(0).toUpperCase() + body.slice(1));
+      if (!task) return { text: t(lang, 'What should the task say?', 'Что записать в задачу?') };
+      return {
+        text: t(lang, `Added to your tasks: ${task.text}.`, `Добавил задачу: ${task.text}.`),
+        actions: [{ type: 'open-module', module: 'tasks' }],
+      };
+    },
+  },
+  {
+    id: 'list-tasks',
+    patterns: [/\b(what are my tasks|list (my )?tasks|my tasks|what'?s on my (list|to ?do))\b/, /(какие (у меня )?задачи|мои задачи|список задач|что (у меня )?по задачам)/],
+    handle: (lang) => {
+      const open = useTasksStore.getState().tasks.filter((x) => !x.done);
+      const action = { type: 'open-module' as const, module: 'tasks' as const };
+      if (!open.length) return { text: t(lang, 'Your task list is clear.', 'Список задач пуст.'), actions: [action] };
+      const first = open.slice(0, 3).map((x) => x.text).join('; ');
+      const more = open.length > 3 ? t(lang, `, and ${open.length - 3} more`, ` и ещё ${open.length - 3}`) : '';
+      return {
+        text: t(lang, `You have ${open.length} open: ${first}${more}.`, `Открытых задач: ${open.length}. ${first}${more}.`),
+        actions: [action],
       };
     },
   },
