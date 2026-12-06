@@ -1,6 +1,6 @@
 import 'server-only'; // если этот файл случайно импортируют в браузерный код — сборка упадёт
 import { GoogleGenAI } from '@google/genai';
-import { JARVIS_PERSONA } from './persona';
+import { JARVIS_PERSONA, KNOWLEDGE_PERSONA } from './persona';
 import { LLMError, type LLMProvider } from './types';
 
 // Модель вынесена в .env, чтобы её можно было поменять без правки кода
@@ -57,8 +57,9 @@ function explainGeminiError(err: unknown): string {
 export const geminiProvider: LLMProvider = {
   name: 'gemini',
 
-  async chat(messages) {
+  async chat(messages, options) {
     const ai = getClient();
+    const knowledge = options?.mode === 'knowledge';
 
     // У Gemini свои названия ролей: 'model' вместо 'assistant',
     // а текст лежит внутри массива parts. Переводим наш формат в их формат.
@@ -72,8 +73,8 @@ export const geminiProvider: LLMProvider = {
         model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
         contents,
         config: {
-          systemInstruction: JARVIS_PERSONA,
-          maxOutputTokens: 400,
+          systemInstruction: knowledge ? KNOWLEDGE_PERSONA : JARVIS_PERSONA,
+          maxOutputTokens: knowledge ? 1200 : 400, // развёрнутому ответу нужно больше места
           temperature: 0.7,
         },
       });

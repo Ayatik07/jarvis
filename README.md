@@ -18,6 +18,9 @@ You talk to it, the animated core reacts, and it answers out loud.
 - **Honest telemetry.** Every metric is tagged **LIVE**, **EST** or **SIM**, so real browser data is never confused with simulated data.
 - **Weather.** Current conditions and a 5-day forecast from [Open-Meteo](https://open-meteo.com/) (free, no API key).
 - **Tasks.** A persistent task list you can manage by voice.
+- **Knowledge Center.** Detailed AI answers (a longer "knowledge" mode than the spoken replies), with read-aloud.
+- **Data analysis.** A simulated dataset with column chart, statistics (mean, deviation, trend) and table view.
+- **Conversation export.** Session statistics and a one-click `.txt` export of the comms log.
 - **Text fallback.** It still works in browsers that don't support speech recognition.
 - **Accessibility.** Animations respect the system's `prefers-reduced-motion` setting.
 
@@ -122,7 +125,7 @@ src/
 - [x] Phase 4: voice chat
 - [x] Phase 5: boot sequence and module navigation
 - [x] Phase 6: full system dashboard with live graphs
-- [ ] Phase 7: modules — [x] tasks · [x] weather · [ ] knowledge center · [ ] data analysis
+- [x] Phase 7: modules (tasks, weather, knowledge center, data analysis, conversation)
 - [ ] Phase 8: polish, mobile layout, deployment
 
 Each phase is a separate commit, so you can browse the history to see the project grow.

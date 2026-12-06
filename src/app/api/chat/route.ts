@@ -37,8 +37,12 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Expected { messages: ChatMessage[] }' }, { status: 400 });
   }
 
+  // Режим ответа: принимаем только известные значения, всё остальное — 'voice'
+  const rawMode = (body as { mode?: unknown })?.mode;
+  const mode = rawMode === 'knowledge' ? 'knowledge' : 'voice';
+
   try {
-    const text = await getLLM().chat(messages.slice(-MAX_MESSAGES));
+    const text = await getLLM().chat(messages.slice(-MAX_MESSAGES), { mode });
     return Response.json({ text });
   } catch (err) {
     const status = err instanceof LLMError ? err.status : 500;
