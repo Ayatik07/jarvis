@@ -48,4 +48,19 @@ export type UIAction =
 export interface AssistantResponse {
   text: string;
   actions?: UIAction[];
+  /** Язык ответа — по нему выбирается голос озвучки. */
+  lang?: 'en' | 'ru';
+  /** Откуда ответ: локальная команда или ИИ. Показываем в транскрипте. */
+  source?: 'local' | 'ai';
+}
+
+/** Строка в журнале разговора (транскрипте). */
+export interface TranscriptEntry {
+  id: string;
+  role: ChatRole | 'system';
+  text: string;
+  /** Время в мс (Date.now()). */
+  at: number;
+  source?: 'local' | 'ai' | 'voice' | 'text';
+  isError?: boolean;
 }

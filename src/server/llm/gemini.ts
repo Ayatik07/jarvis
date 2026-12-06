@@ -16,8 +16,42 @@ function getClient(): GoogleGenAI {
   if (!apiKey) {
     throw new LLMError('GEMINI_API_KEY is not set in .env.local', 500);
   }
-  client ??= new GoogleGenAI({ apiKey });
+  client ??= new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      timeout: 15_000, // голосовой ассистент не может «думать» дольше 15 секунд
+      // По умолчанию SDK повторяет неудачный запрос до 5 раз с растущими паузами
+      // (1с, 2с, 4с, 8с...) — пользователь ждал бы ~25 секунд, прежде чем увидеть ошибку.
+      // Для живого диалога лучше быстро сказать «не вышло», чем молчать полминуты.
+      retryOptions: { attempts: 1 },
+    },
+  });
   return client;
+}
+
+/**
+ * Переводим HTTP-код ошибки Gemini в понятное сообщение.
+ * Ключ и внутренние детали наружу не уходят — только причина и что делать.
+ */
+function explainGeminiError(err: unknown): string {
+  const status = typeof err === 'object' && err !== null && 'status' in err ? Number(err.status) : 0;
+  switch (status) {
+    case 400:
+      return 'Gemini rejected the request (400): check GEMINI_MODEL format and the API key.';
+    case 403:
+      return 'Gemini access denied (403): the API key is invalid or the Gemini API is not enabled for it.';
+    case 404:
+      return 'Gemini model not found (404): set a different GEMINI_MODEL in .env.local.';
+    case 429:
+      return 'Gemini free-tier limit reached (429). Wait a minute, or switch GEMINI_MODEL to a Flash-Lite model.';
+    case 500:
+    case 503:
+      return `Gemini servers are overloaded (${status}). Try again in a moment.`;
+    default:
+      return /timeout|timed out|abort/i.test(String(err) + (err instanceof Error ? err.name : ''))
+        ? 'Gemini took too long to answer (timeout). The model may be overloaded — try a Flash-Lite model.'
+        : 'Gemini request failed. See the terminal running npm run dev for details.';
+  }
 }
 
 export const geminiProvider: LLMProvider = {
@@ -52,7 +86,7 @@ export const geminiProvider: LLMProvider = {
       // Полную ошибку пишем в консоль сервера (её видишь только ты),
       // а наружу отдаём короткое безопасное сообщение.
       console.error('[gemini]', err);
-      throw new LLMError('Gemini request failed');
+      throw new LLMError(explainGeminiError(err));
     }
   },
 };
