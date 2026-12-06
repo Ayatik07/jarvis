@@ -2,6 +2,7 @@ import { HudButton, HudPanel, MetricReadout, SourceBadge } from '@/components/hu
 import type { Metric } from '@/types/metrics';
 import { AiLinkTest } from './ai-link-test';
 import { ButtonShowcase } from './button-showcase';
+import { CoreLab } from './core-lab';
 
 // ─────────────────────────────────────────────────────────────
 // /dev — «лаборатория компонентов». Здесь каждый кирпичик дизайн-системы
@@ -46,7 +47,7 @@ export default function DevLab() {
     <main className="mx-auto max-w-5xl space-y-14 px-6 py-12">
       {/* ── Шапка ── */}
       <header>
-        <p className="font-ui text-sm tracking-[0.5em] text-holo-400">DEV LAB · PHASE 1</p>
+        <p className="font-ui text-sm tracking-[0.5em] text-holo-400">DEV LAB · PHASE 2–4</p>
         <h1 className="animate-flicker mt-2 font-display text-4xl tracking-[0.15em] text-ice text-shadow-glow">
           Design System
         </h1>
@@ -54,6 +55,12 @@ export default function DevLab() {
           Every building block of the J.A.R.V.I.S. interface, one at a time.
         </p>
       </header>
+
+      {/* ── 00 Ядро ── */}
+      <section>
+        <SectionTitle index="00">AI CORE · STATE DEBUGGER</SectionTitle>
+        <CoreLab />
+      </section>
 
       {/* ── 01 Палитра ── */}
       <section>
@@ -149,7 +156,7 @@ export default function DevLab() {
 
       <footer className="pb-4">
         <HudButton size="sm" disabled>
-          Phase 2 · AI Core — next
+          Phase 5 · Boot sequence — next
         </HudButton>
       </footer>
     </main>
